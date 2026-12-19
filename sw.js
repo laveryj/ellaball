@@ -1,8 +1,8 @@
 // Offline support: every file is fetched fresh when online and kept in a cache,
 // so the game still opens with no signal. Bump VERSION when files are renamed.
-const VERSION = 'sq-1';
+const VERSION = 'sq-2';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'queens.js', 'worker.js', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'ellaball.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

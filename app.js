@@ -1,4 +1,4 @@
-import { generate, check, centreRange } from './queens.js';
+import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js';
 
 const $ = id => document.getElementById(id);
 const KEY = 'superQueens.v1';
@@ -41,6 +41,11 @@ function save() {
 const SCREENS = ['gate', 'name', 'menu', 'game'];
 function show(id) {
   for (const s of SCREENS) $(s).hidden = s !== id;
+  // the landing page stays plain and white and doesn't name the game
+  const gate = id === 'gate';
+  document.title = gate ? 'Ella Ball' : 'Super Queens';
+  document.documentElement.classList.toggle('plain', gate);
+  document.querySelector('meta[name="theme-color"]').content = gate ? '#ffffff' : '#14101f';
   if (id !== 'game') stopTimer();
 }
 function overlay(id, on) { $(id).hidden = !on; }
@@ -181,7 +186,7 @@ async function newRun(m) {
   setLoading(true, 1, m);
   const p = await makePuzzle(m, 1);
   if (mode !== m) return;
-  S.runs[m] = { level: 1, p, board: new Array(p.N * p.N).fill(0), elapsed: 0, next: null, superShown: false, undo: [] };
+  S.runs[m] = { level: 1, p, board: new Array(p.N * p.N).fill(0), elapsed: 0, next: null, superShown: false, undo: [], hints: 0 };
   save();
   openRun(m);
 }
@@ -305,6 +310,7 @@ function buildBoard() {
   } else $('dots').innerHTML = '';
   layout();
   lastBad = new Set();
+  clearTimeout(hintTimer); $('toast').hidden = true;
   paint(true);
 }
 
@@ -319,8 +325,8 @@ function layout() {
   b.style.width = b.style.height = size + 'px';
   b.style.gap = gap + 'px';
   b.style.padding = pad + 'px';
-  b.style.borderRadius = Math.max(10, Math.min(20, cell * 0.5)) + 'px';
-  const rad = Math.max(3, Math.round(cell * 0.22)) + 'px';
+  b.style.borderRadius = Math.max(6, Math.min(10, cell * 0.25)) + 'px';
+  const rad = Math.max(2, Math.round(cell * 0.07)) + 'px';
   for (const c of cells) c.style.borderRadius = rad;
   if (run.p.kings) {
     const [lo, hi] = centreRange(N), a = cells[lo * N + lo], z = cells[hi * N + hi], zone = $('zone');
@@ -430,6 +436,48 @@ $('clear').addEventListener('click', () => {
   if (batch.length) commit(batch);
 });
 
+// ---------- hints ----------
+// The right piece for each solution cell. In Kings and Queens a king the player
+// has already put on a valid solution cell is kept; otherwise the first fitting cell.
+function answer() {
+  const p = run.p, bd = run.board, want = new Map(p.sol.map(k => [k, 2]));
+  if (p.kings) {
+    const pick = (t, ok) => p.sol.find(k => want.get(k) === 2 && ok(k) && bd[k] === t) ?? p.sol.find(k => want.get(k) === 2 && ok(k));
+    const kc = pick(3, k => inCentre(p.N, k)); want.set(kc, 3);
+    const rc = pick(4, k => onRookEdge(p.N, k)); want.set(rc, 4);
+  }
+  return want;
+}
+let hintTimer = null;
+function showHint(k, text) {
+  clearTimeout(hintTimer);
+  cells.forEach(c => c.classList.remove('hinted'));
+  if (k >= 0) { const c = cells[k]; void c.offsetWidth; c.classList.add('hinted'); }
+  $('toast').textContent = text; $('toast').hidden = false;
+  hintTimer = setTimeout(() => { $('toast').hidden = true; cells.forEach(c => c.classList.remove('hinted')); }, 3200);
+}
+$('hintGame').addEventListener('click', () => {
+  if (!run || run.done) return;
+  const bd = run.board, want = answer(), NAME = { 2: 'queen', 3: 'king', 4: 'rook' };
+  // 1. point out a mistake first
+  for (let k = 0; k < bd.length; k++) {
+    if (bd[k] >= 2 && !want.has(k)) return showHint(k, `This ${NAME[bd[k]]} can't be right.`);
+    if (bd[k] >= 2 && want.get(k) !== bd[k]) return showHint(k, `Right square, but it should be a ${NAME[want.get(k)]}.`);
+    if (bd[k] === 1 && want.has(k)) return showHint(k, 'A piece belongs under this ✕.');
+  }
+  // 2. otherwise place one correct piece, in the smallest region still empty
+  const empty = run.p.sol.filter(k => bd[k] !== want.get(k));
+  if (!empty.length) return;
+  const size = g => run.p.reg.filter(x => x === g).length;
+  empty.sort((a, b) => size(run.p.reg[a]) - size(run.p.reg[b]));
+  const k = empty[0], batch = [];
+  set(k, want.get(k), batch);
+  run.hints = (run.hints || 0) + 1;
+  buzz(12);
+  commit(batch, k);
+  if (!run.done) showHint(k, `Here's a ${NAME[want.get(k)]} for you.`);
+});
+
 function syncPicker() {
   for (const b of $('picker').querySelectorAll('button')) b.setAttribute('aria-checked', String(+b.dataset.p === piece));
 }
@@ -486,7 +534,7 @@ function win() {
     } else {
       const nextN = run.next ? run.next.N : null;
       $('sTitle').textContent = `${N}×${N} solved!`;
-      $('sTime').textContent = `Level ${run.level} in ${fmt(t)}`;
+      $('sTime').textContent = `Level ${run.level} in ${fmt(t)}` + (run.hints ? ` · ${run.hints} hint${run.hints > 1 ? 's' : ''}` : '');
       $('sBest').hidden = !fastest || st.levels <= 1;
       $('next').textContent = nextN ? `Next: level ${run.level + 1} · ${nextN}×${nextN}` : `Next: level ${run.level + 1}`;
       overlay('solved', true);
@@ -504,7 +552,7 @@ async function nextLevel() {
     p = await makePuzzle(m, want);
     if (mode !== m || S.runs[m] !== r) return;
   }
-  Object.assign(r, { level: want, p, board: new Array(p.N * p.N).fill(0), elapsed: 0, next: null, done: false, undo: [] });
+  Object.assign(r, { level: want, p, board: new Array(p.N * p.N).fill(0), elapsed: 0, next: null, done: false, undo: [], hints: 0 });
   save();
   openRun(m);
 }
@@ -521,7 +569,7 @@ function advanceSaved() {
   if (!r || !r.done) return;
   if (r.next && r.next.level === r.level + 1) {
     const p = r.next;
-    Object.assign(r, { level: r.level + 1, p, board: new Array(p.N * p.N).fill(0), elapsed: 0, next: null, done: false, undo: [] });
+    Object.assign(r, { level: r.level + 1, p, board: new Array(p.N * p.N).fill(0), elapsed: 0, next: null, done: false, undo: [], hints: 0 });
   } else r.pendingNext = true;
   save();
 }
@@ -557,13 +605,13 @@ for (const m of Object.keys(MODES)) {
   if (r && (r.done || r.pendingNext)) {
     if (r.next && r.next.level === r.level + 1) {
       const p = r.next;
-      Object.assign(r, { level: r.level + 1, p, board: new Array(p.N * p.N).fill(0), elapsed: 0, next: null, done: false, undo: [] });
+      Object.assign(r, { level: r.level + 1, p, board: new Array(p.N * p.N).fill(0), elapsed: 0, next: null, done: false, undo: [], hints: 0 });
     } else {
       // make the next level now; the menu shows the solved level until it's ready
       const lvl = r.level + 1;
       makePuzzle(m, lvl).then(p => {
         if (S.runs[m] !== r) return;
-        Object.assign(r, { level: lvl, p, board: new Array(p.N * p.N).fill(0), elapsed: 0, next: null, done: false, undo: [] });
+        Object.assign(r, { level: lvl, p, board: new Array(p.N * p.N).fill(0), elapsed: 0, next: null, done: false, undo: [], hints: 0 });
         delete r.pendingNext;
         save();
         if (!$('menu').hidden) showMenu();

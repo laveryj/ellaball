@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Super Queens</title>
-<meta name="theme-color" content="#14101f">
+<title>Ella Ball</title>
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,17 +19,16 @@
 <body>
 <div id="app">
 
-<section id="gate" class="screen center">
-  <svg class="crown" viewBox="0 0 120 90" aria-hidden="true"><path d="M10 30l25 22L60 8l25 44 25-22-10 52H20z" fill="#ffd23f"/><path d="M20 82h80v6H20z" fill="#e0a800"/><circle cx="10" cy="28" r="7" fill="#f7aee8"/><circle cx="60" cy="7" r="7" fill="#a3d8ff"/><circle cx="110" cy="28" r="7" fill="#d2f29b"/></svg>
-  <h1>Super<br>Queens</h1>
-  <p class="sub">Enter the password to play</p>
-  <form id="gateForm" class="stack" autocomplete="off">
+<section id="gate" class="screen gate">
+  <img src="ellaball.jpg" alt="Ella Ball" class="gateimg" width="640" height="640">
+  <form id="gateForm" class="gatebox" autocomplete="off">
+    <p class="gatep">Enter the password for a Christmas treat...</p>
     <input id="pw" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Your favourite thing" aria-label="Password">
     <p id="pwMsg" class="msg" role="status"></p>
-    <button class="cta" type="submit">Unlock</button>
+    <button class="gbtn" type="submit">Submit</button>
+    <button id="hintBtn" class="gbtn" type="button"><i>Need a hint?</i></button>
+    <p id="hint" class="riddle" hidden>I'm yellow and smooth,<br>I melt in the heat,<br>Spread me on toast,<br>I'm a savoury treat.<br><br>What am I?</p>
   </form>
-  <button id="hintBtn" class="link" type="button">Need a hint?</button>
-  <p id="hint" class="riddle" hidden>I'm yellow and smooth,<br>I melt in the heat,<br>Spread me on toast,<br>I'm a savoury treat.<br><br>What am I?</p>
 </section>
 
 <section id="name" class="screen center" hidden>
@@ -67,6 +66,7 @@
     <div id="board" class="board" role="grid" aria-label="Puzzle board"></div>
     <div id="loading" class="loading" hidden><div class="spin"></div><p id="loadTxt">Making a puzzle…</p></div>
   </div>
+  <div id="toast" class="toast" role="status" hidden></div>
   <div id="picker" class="picker" hidden role="radiogroup" aria-label="Piece to place">
     <button type="button" data-p="2" role="radio"><svg viewBox="0 0 24 24"><use href="#p-queen"/></svg>Queen</button>
     <button type="button" data-p="3" role="radio"><svg viewBox="0 0 24 24"><use href="#p-king"/></svg>King</button>
@@ -75,6 +75,7 @@
   <div class="bar">
     <button id="undo" class="btn" type="button">↶ Undo</button>
     <button id="clear" class="btn" type="button">Clear</button>
+    <button id="hintGame" class="btn" type="button">💡 Hint</button>
   </div>
 </section>
 

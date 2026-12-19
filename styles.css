@@ -133,7 +133,7 @@ input::placeholder { color: var(--mute); }
 @keyframes pop { from { transform: scale(0.5); } }
 .board.won .c { animation: wave 0.6s ease-out both; }
 @keyframes wave { 40% { transform: scale(1.12); filter: brightness(1.15); } }
-.zone { position: absolute; border: 3px dashed rgba(255, 255, 255, 0.85); border-radius: 12px; pointer-events: none; }
+.zone { position: absolute; border: 3px dashed rgba(255, 255, 255, 0.85); border-radius: 6px; pointer-events: none; }
 .loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: var(--dim); font-weight: 700; text-align: center; }
 .spin { width: 44px; height: 44px; border-radius: 50%; border: 5px solid var(--line); border-top-color: var(--gold); animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -179,3 +179,35 @@ input::placeholder { color: var(--mute); }
   .confetti i { top: auto; }
 }
 .card .btn { background: var(--deep); }
+
+/* landing page: plain and white like the old ellaball.com, giving nothing away */
+.gate {
+  background: #fff; color: #333; align-items: center; justify-content: center; gap: 18px; text-align: center;
+  font-family: "Open Sans", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  -webkit-user-select: text; user-select: text;
+}
+.gateimg { width: min(62%, 280px); height: auto; }
+.gatebox { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.gatep { font-size: 15px; font-weight: 600; }
+.gate input {
+  width: min(100%, 280px); height: 46px; border-radius: 4px; background: #fff; color: #333;
+  border: 1px solid #999; font-size: 16px; padding: 0 12px;
+}
+.gate input::placeholder { color: #999; }
+.gbtn {
+  min-height: 42px; padding: 0 20px; border-radius: 4px; font-size: 16px; color: #333;
+  background: #efefef; border: 1px solid #999;
+}
+.gate .msg { color: #c0002a; min-height: 20px; }
+.gate .riddle { color: #555; }
+
+/* hints */
+html.plain, html.plain body { background: #fff; }
+.toast {
+  position: absolute; z-index: 5; left: 14px; right: 14px; top: calc(max(14px, env(safe-area-inset-top)) + 52px);
+  padding: 10px 14px; border-radius: 14px; text-align: center;
+  background: #2e2640; border: 1px solid rgba(255, 210, 63, 0.6); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  color: var(--gold); font-weight: 800; font-size: 15px;
+}
+.c.hinted { animation: hinted 0.8s ease-in-out 3; z-index: 1; }
+@keyframes hinted { 50% { box-shadow: 0 0 0 4px var(--gold), 0 0 18px 4px rgba(255, 210, 63, 0.7); transform: scale(1.08); } }
