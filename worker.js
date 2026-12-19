@@ -1,5 +1,5 @@
 // Builds puzzles off the main thread so the board never freezes while the next level is made.
-import { generate } from './queens.js?v=3';
+import { generate } from './queens.js?v=4';
 
 self.onmessage = e => {
   const { id, mode, level } = e.data;

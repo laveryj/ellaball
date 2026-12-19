@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <script>if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) location.replace('https://' + location.host + location.pathname);</script>
 </head>
 <body>
@@ -75,7 +75,8 @@
   <div class="bar">
     <button id="undo" class="btn" type="button">↶ Undo</button>
     <button id="clear" class="btn" type="button">Clear</button>
-    <button id="hintGame" class="btn" type="button">💡 Hint</button>
+    <button id="check" class="btn" type="button">✓ Check</button>
+    <button id="reveal" class="btn" type="button">💡 <span id="revealN">3</span></button>
   </div>
 </section>
 
@@ -85,6 +86,7 @@
     <h2 id="sTitle">Solved!</h2>
     <p id="sTime" class="sub"></p>
     <p id="sBest" class="best" hidden>New fastest time</p>
+    <p id="sEarn" class="best" hidden>💡 +1 hint for solving it on your own</p>
     <button id="next" class="cta" type="button">Next level</button>
     <button id="sMenu" class="btn wide" type="button">Back to menu</button>
   </div>
@@ -125,6 +127,6 @@
   <symbol id="p-rook" viewBox="0 0 24 24"><path d="M5 3h3v2h2V3h4v2h2V3h3v6l-2 2v7l2 2v2H5v-2l2-2v-7L5 9z"/></symbol>
   <symbol id="p-x" viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
 </svg>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>
