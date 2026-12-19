@@ -1,7 +1,9 @@
 // Offline support: every file is fetched fresh when online and kept in a cache,
 // so the game still opens with no signal. Bump VERSION when files are renamed.
-const VERSION = 'sq-2';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'queens.js', 'worker.js', 'manifest.webmanifest',
+const VERSION = 'sq-3';
+// Asset links carry ?v=N: bump it with VERSION so phones never mix old and new files.
+const Q = '?v=3';
+const FILES = ['./', 'index.html', 'styles.css' + Q, 'app.js' + Q, 'queens.js' + Q, 'worker.js' + Q, 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'ellaball.jpg'];
 
 self.addEventListener('install', e => {
@@ -16,7 +18,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' }) // always check with the server, never a stale copy
       .then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
         return res;

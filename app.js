@@ -1,4 +1,4 @@
-import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js';
+import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js?v=3';
 
 const $ = id => document.getElementById(id);
 const KEY = 'superQueens.v1';
@@ -134,7 +134,7 @@ $('cfYes').addEventListener('click', () => {
 let worker = null, seq = 0;
 const pending = new Map();
 try {
-  worker = new Worker('worker.js', { type: 'module' });
+  worker = new Worker('worker.js?v=3', { type: 'module' });
   worker.onmessage = e => {
     const job = pending.get(e.data.id);
     if (!job) return;
