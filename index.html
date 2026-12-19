@@ -1,100 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Merry Christmas Ella!</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Open Sans', sans-serif;
-      background-color: #ffffff;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      overflow: hidden;
-    }
-    #content {
-      text-align: center;
-    }
-    h1 {
-      font-weight: 600;
-      color: #333333;
-    }
-    img {
-      max-width: 80%;
-      height: auto;
-      margin-top: 20px;
-    }
-    #password-prompt {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(255, 255, 255, 0.9);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-    }
-    #password-box {
-      text-align: center;
-    }
-    #password-input {
-      padding: 10px;
-      font-size: 16px;
-      margin-top: 10px;
-    }
-    #submit-button, #hint-button {
-      padding: 10px 20px;
-      font-size: 16px;
-      margin-top: 10px;
-      cursor: pointer;
-    }
-    #header-img {
-      max-width: 45%;
-      height: auto;
-      margin-bottom: 20px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Super Queens</title>
+<meta name="theme-color" content="#14101f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Super Queens">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+<script>if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) location.replace('https://' + location.host + location.pathname);</script>
 </head>
 <body>
-  <div id="password-prompt">
-    <br><br>
-    <img id="header-img" src="ellaball.png" alt="header image">
-    <div id="password-box">
-      <h5>Enter the password for a Christmas treat...</h5>
-      <input type="password" id="password-input" placeholder="Your favourite thing">
-      <br><br>
-      <button id="submit-button">Submit</button><br><br>
-      <button id="hint-button"><i>Need a hint?</i></button>
-    </div>
-  </div>
-  <div id="content" style="display: none;">
-    <h2>Merry Christmas, Ella! 🎄</h2>
-    <img src="header-img.jpg" alt="Ella Ball's face">
-  </div>
+<div id="app">
 
-  <script>
-    document.getElementById('submit-button').addEventListener('click', function() {
-      const password = document.getElementById('password-input').value;
-      if (password === 'Butter') {
-        document.getElementById('password-prompt').style.display = 'none';
-        document.getElementById('content').style.display = 'block';
-      } else {
-        alert('Incorrect!');
-      }
-    });
+<section id="gate" class="screen center">
+  <svg class="crown" viewBox="0 0 120 90" aria-hidden="true"><path d="M10 30l25 22L60 8l25 44 25-22-10 52H20z" fill="#ffd23f"/><path d="M20 82h80v6H20z" fill="#e0a800"/><circle cx="10" cy="28" r="7" fill="#f7aee8"/><circle cx="60" cy="7" r="7" fill="#a3d8ff"/><circle cx="110" cy="28" r="7" fill="#d2f29b"/></svg>
+  <h1>Super<br>Queens</h1>
+  <p class="sub">Enter the password to play</p>
+  <form id="gateForm" class="stack" autocomplete="off">
+    <input id="pw" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Your favourite thing" aria-label="Password">
+    <p id="pwMsg" class="msg" role="status"></p>
+    <button class="cta" type="submit">Unlock</button>
+  </form>
+  <button id="hintBtn" class="link" type="button">Need a hint?</button>
+  <p id="hint" class="riddle" hidden>I'm yellow and smooth,<br>I melt in the heat,<br>Spread me on toast,<br>I'm a savoury treat.<br><br>What am I?</p>
+</section>
 
-    document.getElementById('hint-button').addEventListener('click', function() {
-      window.location.href = 'hint.html';
-    });
-  </script>
+<section id="name" class="screen center" hidden>
+  <svg class="crown small" viewBox="0 0 120 90" aria-hidden="true"><path d="M10 30l25 22L60 8l25 44 25-22-10 52H20z" fill="#ffd23f"/><path d="M20 82h80v6H20z" fill="#e0a800"/></svg>
+  <h2>What should we call you?</h2>
+  <form id="nameForm" class="stack" autocomplete="off">
+    <input id="nameIn" type="text" maxlength="20" placeholder="Your name" aria-label="Your name" autocapitalize="words">
+    <button class="cta" type="submit">Let's play</button>
+  </form>
+  <button id="nameSkip" class="link" type="button">Skip</button>
+</section>
+
+<section id="menu" class="screen" hidden>
+  <header class="menuhead">
+    <h1>Super Queens</h1>
+    <button id="hello" class="hello" type="button"></button>
+  </header>
+  <div id="modes" class="modes"></div>
+  <div class="grow"></div>
+  <button id="resetBtn" class="link quiet" type="button">Reset stats</button>
+</section>
+
+<section id="game" class="screen" hidden>
+  <header class="top">
+    <button id="back" class="ib" type="button" aria-label="Back to menu">‹</button>
+    <div class="tt"><b id="gTitle"></b><span id="gSub"></span></div>
+    <div id="timer" class="timer">0:00</div>
+  </header>
+  <div id="dots" class="dots" aria-hidden="true"></div>
+  <div id="legend" class="legend" hidden>
+    <div class="lg"><svg viewBox="0 0 24 24"><use href="#p-king"/></svg><span>King sits in the <b id="zoneTxt">centre</b></span></div>
+    <div class="lg"><svg viewBox="0 0 24 24"><use href="#p-rook"/></svg><span>Rook sits on an edge, not a corner</span></div>
+  </div>
+  <div id="stage" class="stage">
+    <div id="board" class="board" role="grid" aria-label="Puzzle board"></div>
+    <div id="loading" class="loading" hidden><div class="spin"></div><p id="loadTxt">Making a puzzle…</p></div>
+  </div>
+  <div id="picker" class="picker" hidden role="radiogroup" aria-label="Piece to place">
+    <button type="button" data-p="2" role="radio"><svg viewBox="0 0 24 24"><use href="#p-queen"/></svg>Queen</button>
+    <button type="button" data-p="3" role="radio"><svg viewBox="0 0 24 24"><use href="#p-king"/></svg>King</button>
+    <button type="button" data-p="4" role="radio"><svg viewBox="0 0 24 24"><use href="#p-rook"/></svg>Rook</button>
+  </div>
+  <div class="bar">
+    <button id="undo" class="btn" type="button">↶ Undo</button>
+    <button id="clear" class="btn" type="button">Clear</button>
+  </div>
+</section>
+
+<div id="solved" class="overlay" hidden>
+  <div class="card pop">
+    <svg class="crown small" viewBox="0 0 120 90" aria-hidden="true"><path d="M10 30l25 22L60 8l25 44 25-22-10 52H20z" fill="#ffd23f"/><path d="M20 82h80v6H20z" fill="#e0a800"/></svg>
+    <h2 id="sTitle">Solved!</h2>
+    <p id="sTime" class="sub"></p>
+    <p id="sBest" class="best" hidden>New fastest time</p>
+    <button id="next" class="cta" type="button">Next level</button>
+    <button id="sMenu" class="btn wide" type="button">Back to menu</button>
+  </div>
+</div>
+
+<div id="super" class="overlay party" hidden>
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+  <svg class="crown" viewBox="0 0 120 90" aria-hidden="true"><path d="M10 30l25 22L60 8l25 44 25-22-10 52H20z" fill="#ffd23f"/><path d="M20 82h80v6H20z" fill="#e0a800"/></svg>
+  <h1 class="shout">YOU'RE A<br>SUPER<br>QUEEN</h1>
+  <p id="superTime" class="sub"></p>
+  <button id="keepGoing" class="cta" type="button">Keep going: 11×11</button>
+  <button id="superMenu" class="btn wide ghost" type="button">Back to menu</button>
+</div>
+
+<div id="sheet" class="overlay" hidden>
+  <div class="card">
+    <h2 id="shTitle"></h2>
+    <button id="shContinue" class="cta" type="button"></button>
+    <button id="shNew" class="btn wide" type="button">New run from the start</button>
+    <button id="shCancel" class="link" type="button">Cancel</button>
+  </div>
+</div>
+
+<div id="confirm" class="overlay" hidden>
+  <div class="card">
+    <h2>Reset all stats?</h2>
+    <p class="sub">Best scores, games played, levels and fastest times on this phone go back to zero. This can't be undone.</p>
+    <button id="cfYes" class="btn wide danger" type="button">Reset stats</button>
+    <button id="cfNo" class="cta" type="button">Keep them</button>
+  </div>
+</div>
+
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="p-queen" viewBox="0 0 24 24"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></symbol>
+  <symbol id="p-king" viewBox="0 0 24 24"><path d="M11 1h2v2h2v2h-2v2h-2V5H9V3h2zM3 9l4.5 3.5L12 8l4.5 4.5L21 9l-2 11H5z"/></symbol>
+  <symbol id="p-rook" viewBox="0 0 24 24"><path d="M5 3h3v2h2V3h4v2h2V3h3v6l-2 2v7l2 2v2H5v-2l2-2v-7L5 9z"/></symbol>
+  <symbol id="p-x" viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+</svg>
+<script type="module" src="app.js"></script>
 </body>
 </html>
