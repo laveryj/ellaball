@@ -1,4 +1,4 @@
-import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js?v=8';
+import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js?v=9';
 
 const $ = id => document.getElementById(id);
 const KEY = 'superQueens.v1';
@@ -148,7 +148,7 @@ $('cfYes').addEventListener('click', () => {
 let worker = null, seq = 0;
 const pending = new Map();
 try {
-  worker = new Worker('worker.js?v=8', { type: 'module' });
+  worker = new Worker('worker.js?v=9', { type: 'module' });
   worker.onmessage = e => {
     const job = pending.get(e.data.id);
     if (!job) return;
@@ -486,7 +486,7 @@ function syncHints() {
 function findMistake() {
   const bd = run.board, want = answer();
   for (let k = 0; k < bd.length; k++) {
-    if (bd[k] >= 2 && !want.has(k)) return [k, `This ${NAME[bd[k]]} can't be right.`];
+    if (bd[k] >= 2 && !want.has(k)) return [k, `This ${NAME[bd[k]]} isn't right.`];
     if (bd[k] >= 2 && want.get(k) !== bd[k]) return [k, `Right square, but it should be a ${NAME[want.get(k)]}.`];
     if (bd[k] === 1 && want.has(k)) return [k, 'A piece belongs under this ✕.'];
   }
