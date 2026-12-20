@@ -1,4 +1,4 @@
-import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js?v=7';
+import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js?v=8';
 
 const $ = id => document.getElementById(id);
 const KEY = 'superQueens.v1';
@@ -13,9 +13,9 @@ const PAL = ['#ff9e9e', '#ffc285', '#fff09a', '#d2f29b', '#97e6b8', '#94ebe2', '
 const CONFETTI = ['#ff9e9e', '#ffd23f', '#d2f29b', '#94ebe2', '#a3d8ff', '#cfb0ff', '#f7aee8', '#ffffff'];
 
 const MODES = {
-  inf: { name: 'Infinite Queens', desc: "Like Queens, but it never ends.", color: '#f7aee8', icon: 'p-queen', best: v => v ? `${v}×${v}` : '–' },
-  cage: { name: 'Caged Queens', desc: "More pointless rules. You're welcome.", color: '#a3d8ff', icon: 'p-rook', best: v => v ? `L${v}` : '–' },
-  kq: { name: 'Kings and Queens', desc: "If Queens and Chess had a baby.", color: '#fff09a', icon: 'p-king', best: v => v ? `${v}×${v}` : '–' },
+  inf: { name: 'Infinite Queens', desc: "Like Queens, but it never ends.", color: '#f7aee8', icon: 'm-inf', best: v => v ? `${v}×${v}` : '–' },
+  cage: { name: 'Caged Queens', desc: "More pointless rules. You're welcome.", color: '#a3d8ff', icon: 'm-cage', best: v => v ? `L${v}` : '–' },
+  kq: { name: 'Kings and Queens', desc: "If Queens and Chess had a baby.", color: '#fff09a', icon: 'm-kq', best: v => v ? `${v}×${v}` : '–' },
 };
 
 // ---------- saved state ----------
@@ -119,7 +119,7 @@ function showMenu() {
     const st = S.stats[m], run = S.runs[m];
     const cells = [[M.best(st.best), 'Best'], [st.played, 'Played'], [st.levels, 'Levels'], [st.fastest == null ? '–' : fmt(st.fastest), 'Fastest']];
     const resume = run ? `<span class="resume">In progress: level ${run.level} · ${run.p.N}×${run.p.N}</span>` : '';
-    return `<button class="mode" type="button" data-m="${m}"><span class="ic" style="background:${M.color}"><svg viewBox="0 0 24 24"><use href="#${M.icon}"/></svg></span><b>${M.name}</b><span class="d">${M.desc}</span><span class="stats">${cells.map(([v, l]) => `<div><strong>${v}</strong><small>${l}</small></div>`).join('')}</span>${resume}</button>`;
+    return `<button class="mode" type="button" data-m="${m}"><span class="ic" style="background:${M.color};color:${M.color}"><svg viewBox="0 0 24 24"><use href="#${M.icon}"/></svg></span><b>${M.name}</b><span class="d">${M.desc}</span><span class="stats">${cells.map(([v, l]) => `<div><strong>${v}</strong><small>${l}</small></div>`).join('')}</span>${resume}</button>`;
   }).join('');
   show('menu');
 }
@@ -148,7 +148,7 @@ $('cfYes').addEventListener('click', () => {
 let worker = null, seq = 0;
 const pending = new Map();
 try {
-  worker = new Worker('worker.js?v=7', { type: 'module' });
+  worker = new Worker('worker.js?v=8', { type: 'module' });
   worker.onmessage = e => {
     const job = pending.get(e.data.id);
     if (!job) return;
@@ -200,7 +200,7 @@ async function newRun(m) {
   setLoading(true, 1, m);
   const p = await makePuzzle(m, 1);
   if (mode !== m) return;
-  S.runs[m] = { level: 1, p, board: new Array(p.N * p.N).fill(0), elapsed: 0, next: null, superShown: false, undo: [], hints: 0, hintsLeft: MAX_HINTS };
+  S.runs[m] = { level: 1, p, board: new Array(p.N * p.N).fill(0), elapsed: 0, next: null, superShown: false, undo: [], hints: 0 };
   save();
   openRun(m);
 }
@@ -470,16 +470,18 @@ function showHint(k, text) {
   hintTimer = setTimeout(() => { $('toast').hidden = true; cells.forEach(c => c.classList.remove('hinted')); }, 3200);
 }
 // Check is free: it only points at a mistake already on the board.
-// Reveal places a correct piece and uses one of the run's hints (3 at most).
-// Solving a level without a reveal earns one back.
-const MAX_HINTS = 3, NAME = { 2: 'queen', 3: 'king', 4: 'rook' };
-const hintsLeft = () => run.hintsLeft ?? MAX_HINTS;
+// Reveal places a correct piece. Unlimited, but only once every 15 seconds.
+const COOLDOWN = 15000, NAME = { 2: 'queen', 3: 'king', 4: 'rook' };
+const waitLeft = () => Math.max(0, Math.ceil(((run?.hintReadyAt || 0) - Date.now()) / 1000));
+let coolTick = null;
 function syncHints() {
   if (!run) return;
-  const n = hintsLeft();
-  $('revealN').textContent = n;
-  $('reveal').classList.toggle('empty', n === 0);
-  $('reveal').setAttribute('aria-label', `Reveal a piece, ${n} hint${n === 1 ? '' : 's'} left`);
+  const w = waitLeft();
+  $('revealN').textContent = w ? `${w}s` : 'Hint';
+  $('reveal').classList.toggle('empty', w > 0);
+  $('reveal').setAttribute('aria-label', w ? `Reveal a piece, ready in ${w} seconds` : 'Reveal a piece');
+  clearTimeout(coolTick);
+  if (w) coolTick = setTimeout(syncHints, 1000 - (Date.now() % 1000) + 20);
 }
 function findMistake() {
   const bd = run.board, want = answer();
@@ -500,7 +502,8 @@ $('reveal').addEventListener('click', () => {
   // a mistake has to go first, and pointing it out is free
   const m = findMistake();
   if (m) return showHint(m[0], m[1] + ' Fix it first.');
-  if (hintsLeft() === 0) return showHint(-1, 'No hints left. Solve a level without one to earn one back.');
+  const w = waitLeft();
+  if (w) return showHint(-1, `Next hint in ${w} second${w === 1 ? '' : 's'}.`);
   const bd = run.board, want = answer();
   const empty = run.p.sol.filter(k => bd[k] !== want.get(k));
   if (!empty.length) return;
@@ -510,11 +513,11 @@ $('reveal').addEventListener('click', () => {
   const k = empty[0], batch = [];
   set(k, want.get(k), batch);
   run.hints = (run.hints || 0) + 1;
-  run.hintsLeft = hintsLeft() - 1;
+  run.hintReadyAt = Date.now() + COOLDOWN;
   syncHints();
   buzz(12);
   commit(batch, k);
-  if (!run.done) showHint(k, `Here's a ${NAME[want.get(k)]}. ${run.hintsLeft} hint${run.hintsLeft === 1 ? '' : 's'} left.`);
+  if (!run.done) showHint(k, `Here's a ${NAME[want.get(k)]}.`);
 });
 
 function syncPicker() {
@@ -555,8 +558,6 @@ function win() {
   st.levels++;
   const fastest = st.fastest == null || t < st.fastest;
   if (fastest) st.fastest = t;
-  const earned = !run.hints && hintsLeft() < MAX_HINTS;
-  if (earned) run.hintsLeft = hintsLeft() + 1;
   st.best = Math.max(st.best, mode === 'cage' ? run.level : N);
   save();
   buzz([30, 50, 80]);
@@ -576,7 +577,6 @@ function win() {
       const nextN = run.next ? run.next.N : null;
       $('sTitle').textContent = `${N}×${N} solved!`;
       $('sTime').textContent = `Level ${run.level} in ${fmt(t)}` + (run.hints ? ` · ${run.hints} hint${run.hints > 1 ? 's' : ''}` : '');
-      $('sEarn').hidden = !earned;
       $('sBest').hidden = !fastest || st.levels <= 1;
       $('next').textContent = nextN ? `Next: level ${run.level + 1} · ${nextN}×${nextN}` : `Next: level ${run.level + 1}`;
       overlay('solved', true);

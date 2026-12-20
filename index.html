@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Super Queens">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="icon" href="icons/icon-192.png?v=8">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=8">
+<link rel="stylesheet" href="styles.css?v=8">
 <script>if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) location.replace('https://' + location.host + location.pathname);</script>
 </head>
 <body>
@@ -76,7 +76,7 @@
     <button id="undo" class="btn" type="button">↶ Undo</button>
     <button id="clear" class="btn" type="button">Clear</button>
     <button id="check" class="btn" type="button">✓ Check</button>
-    <button id="reveal" class="btn" type="button">💡 <span id="revealN">3</span></button>
+    <button id="reveal" class="btn" type="button">💡 <span id="revealN">Hint</span></button>
   </div>
 </section>
 
@@ -86,7 +86,6 @@
     <h2 id="sTitle">Solved!</h2>
     <p id="sTime" class="sub"></p>
     <p id="sBest" class="best" hidden>New fastest time</p>
-    <p id="sEarn" class="best" hidden>💡 +1 hint for solving it on your own</p>
     <button id="next" class="cta" type="button">Next level</button>
     <button id="sMenu" class="btn wide" type="button">Back to menu</button>
   </div>
@@ -123,10 +122,14 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="p-queen" viewBox="0 0 24 24"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></symbol>
+  <!-- menu icons: currentColor is the tile colour (for cut-outs) -->
+  <symbol id="m-inf" viewBox="0 0 24 24"><path d="M5 3.5l3.2 2.8L12 1.5l3.8 4.8 3.2-2.8-1.4 7H6.4z"/><path d="M12 16.5c-1.8-2.4-6.8-3.2-6.8 0s5 2.4 6.8 0 6.8-3.2 6.8 0-5 2.4-6.8 0z" fill="none" stroke="#1b1230" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+  <symbol id="m-cage" viewBox="0 0 24 24"><path d="M6.5 9.5l2.6 2.2L12 7.6l2.9 4.1 2.6-2.2-1 6H7.5z"/><circle cx="12" cy="12" r="9.6" fill="none" stroke="#1b1230" stroke-width="2.4"/><path d="M5.3 18.7L18.7 5.3" stroke="currentColor" stroke-width="4"/><path d="M5.3 18.7L18.7 5.3" stroke="#1b1230" stroke-width="2.2"/></symbol>
+  <symbol id="m-kq" viewBox="0 0 24 24"><path d="M7 5.4l2 1.6L12 3l3 4 2-1.6-.8 3.6H7.8z"/><path d="M7 10.6h10v2.2l-1.6 1.4v4.4l1.6 1.4v2H7v-2l1.6-1.4v-4.4L7 12.8z"/><path d="M10 10.6v1.4M14 10.6v1.4" stroke="currentColor" stroke-width="1.4"/></symbol>
   <symbol id="p-king" viewBox="0 0 24 24"><path d="M11 1h2v2h2v2h-2v2h-2V5H9V3h2zM3 9l4.5 3.5L12 8l4.5 4.5L21 9l-2 11H5z"/></symbol>
   <symbol id="p-rook" viewBox="0 0 24 24"><path d="M5 3h3v2h2V3h4v2h2V3h3v6l-2 2v7l2 2v2H5v-2l2-2v-7L5 9z"/></symbol>
   <symbol id="p-x" viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
 </svg>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>
