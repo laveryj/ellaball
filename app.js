@@ -1,4 +1,4 @@
-import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js?v=6';
+import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js?v=7';
 
 const $ = id => document.getElementById(id);
 const KEY = 'superQueens.v1';
@@ -13,9 +13,9 @@ const PAL = ['#ff9e9e', '#ffc285', '#fff09a', '#d2f29b', '#97e6b8', '#94ebe2', '
 const CONFETTI = ['#ff9e9e', '#ffd23f', '#d2f29b', '#94ebe2', '#a3d8ff', '#cfb0ff', '#f7aee8', '#ffffff'];
 
 const MODES = {
-  inf: { name: 'Infinite Queens', desc: 'Complete a 10×10 grid to become a Super Queen.', color: '#f7aee8', icon: 'p-queen', best: v => v ? `${v}×${v}` : '–' },
-  cage: { name: 'Caged Queens', desc: 'Navigate no-go zones to avoid being a Caged Queen.', color: '#a3d8ff', icon: 'p-rook', best: v => v ? `L${v}` : '–' },
-  kq: { name: 'Kings and Queens', desc: 'Like Chess, but better (because I made it).', color: '#fff09a', icon: 'p-king', best: v => v ? `${v}×${v}` : '–' },
+  inf: { name: 'Infinite Queens', desc: "Like Queens, but it never ends.", color: '#f7aee8', icon: 'p-queen', best: v => v ? `${v}×${v}` : '–' },
+  cage: { name: 'Caged Queens', desc: "More pointless rules. You're welcome.", color: '#a3d8ff', icon: 'p-rook', best: v => v ? `L${v}` : '–' },
+  kq: { name: 'Kings and Queens', desc: "If Queens and Chess had a baby.", color: '#fff09a', icon: 'p-king', best: v => v ? `${v}×${v}` : '–' },
 };
 
 // ---------- saved state ----------
@@ -148,7 +148,7 @@ $('cfYes').addEventListener('click', () => {
 let worker = null, seq = 0;
 const pending = new Map();
 try {
-  worker = new Worker('worker.js?v=6', { type: 'module' });
+  worker = new Worker('worker.js?v=7', { type: 'module' });
   worker.onmessage = e => {
     const job = pending.get(e.data.id);
     if (!job) return;
