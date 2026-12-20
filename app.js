@@ -1,4 +1,4 @@
-import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js?v=4';
+import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js?v=5';
 
 const $ = id => document.getElementById(id);
 const KEY = 'superQueens.v1';
@@ -33,6 +33,14 @@ function load() {
   return s;
 }
 let S = load();
+// Test links: ?lock asks for the password again and keeps everything else;
+// ?reset wipes this phone's name, stats and runs, like a first visit.
+{
+  const q = new URLSearchParams(location.search);
+  if (q.has('reset')) { localStorage.removeItem(KEY); S = load(); }
+  if (q.has('lock')) { S.unlocked = false; save(); }
+  if (q.has('reset') || q.has('lock')) history.replaceState(null, '', location.pathname);
+}
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode or full: play on without saving */ }
 }
@@ -134,7 +142,7 @@ $('cfYes').addEventListener('click', () => {
 let worker = null, seq = 0;
 const pending = new Map();
 try {
-  worker = new Worker('worker.js?v=4', { type: 'module' });
+  worker = new Worker('worker.js?v=5', { type: 'module' });
   worker.onmessage = e => {
     const job = pending.get(e.data.id);
     if (!job) return;

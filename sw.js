@@ -1,8 +1,8 @@
 // Offline support: every file is fetched fresh when online and kept in a cache,
 // so the game still opens with no signal. Bump VERSION when files are renamed.
-const VERSION = 'sq-4';
+const VERSION = 'sq-5';
 // Asset links carry ?v=N: bump it with VERSION so phones never mix old and new files.
-const Q = '?v=4';
+const Q = '?v=5';
 const FILES = ['./', 'index.html', 'styles.css' + Q, 'app.js' + Q, 'queens.js' + Q, 'worker.js' + Q, 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'ellaball.jpg'];
 
