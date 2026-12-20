@@ -214,3 +214,4 @@ html.plain, html.plain body { background: #fff; }
 #reveal.empty { opacity: 0.45; }
 .bar { gap: 8px; }
 .bar .btn { white-space: nowrap; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.hello:disabled { color: var(--dim); opacity: 1; cursor: default; }

@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 <script>if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) location.replace('https://' + location.host + location.pathname);</script>
 </head>
 <body>
@@ -33,9 +33,9 @@
 
 <section id="name" class="screen center" hidden>
   <svg class="crown small" viewBox="0 0 120 90" aria-hidden="true"><path d="M10 30l25 22L60 8l25 44 25-22-10 52H20z" fill="#ffd23f"/><path d="M20 82h80v6H20z" fill="#e0a800"/></svg>
-  <h2>What should we call you?</h2>
+  <h2>What's your name?</h2>
   <form id="nameForm" class="stack" autocomplete="off">
-    <input id="nameIn" type="text" maxlength="20" placeholder="Your name" aria-label="Your name" autocapitalize="words">
+    <input id="nameIn" type="text" maxlength="20" placeholder="Dina" aria-label="Your name" autocapitalize="words">
     <button class="cta" type="submit">Let's play</button>
   </form>
   <button id="nameSkip" class="link" type="button">Skip</button>
@@ -59,8 +59,8 @@
   </header>
   <div id="dots" class="dots" aria-hidden="true"></div>
   <div id="legend" class="legend" hidden>
-    <div class="lg"><svg viewBox="0 0 24 24"><use href="#p-king"/></svg><span>King sits in the <b id="zoneTxt">centre</b></span></div>
-    <div class="lg"><svg viewBox="0 0 24 24"><use href="#p-rook"/></svg><span>Rook sits on an edge, not a corner</span></div>
+    <div class="lg"><svg viewBox="0 0 24 24"><use href="#p-king"/></svg><span>King must be in the centre</span></div>
+    <div class="lg"><svg viewBox="0 0 24 24"><use href="#p-rook"/></svg><span>Rook must be on an edge</span></div>
   </div>
   <div id="stage" class="stage">
     <div id="board" class="board" role="grid" aria-label="Puzzle board"></div>
@@ -127,6 +127,6 @@
   <symbol id="p-rook" viewBox="0 0 24 24"><path d="M5 3h3v2h2V3h4v2h2V3h3v6l-2 2v7l2 2v2H5v-2l2-2v-7L5 9z"/></symbol>
   <symbol id="p-x" viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
 </svg>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>

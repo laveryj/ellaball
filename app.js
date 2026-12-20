@@ -1,4 +1,4 @@
-import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js?v=5';
+import { generate, check, centreRange, inCentre, onRookEdge } from './queens.js?v=6';
 
 const $ = id => document.getElementById(id);
 const KEY = 'superQueens.v1';
@@ -13,9 +13,9 @@ const PAL = ['#ff9e9e', '#ffc285', '#fff09a', '#d2f29b', '#97e6b8', '#94ebe2', '
 const CONFETTI = ['#ff9e9e', '#ffd23f', '#d2f29b', '#94ebe2', '#a3d8ff', '#cfb0ff', '#f7aee8', '#ffffff'];
 
 const MODES = {
-  inf: { name: 'Infinite Queens', desc: 'Grow from 4×4. Reach 10×10 to become a Super Queen.', color: '#f7aee8', icon: 'p-queen', best: v => v ? `${v}×${v}` : '–' },
-  cage: { name: 'Caged Queens', desc: 'Some cells are caged. No piece can go there.', color: '#a3d8ff', icon: 'p-rook', best: v => v ? `Lv ${v}` : '–' },
-  kq: { name: 'Kings and Queens', desc: 'One king in the centre, one rook on an edge.', color: '#fff09a', icon: 'p-king', best: v => v ? `${v}×${v}` : '–' },
+  inf: { name: 'Infinite Queens', desc: 'Complete a 10×10 grid to become a Super Queen.', color: '#f7aee8', icon: 'p-queen', best: v => v ? `${v}×${v}` : '–' },
+  cage: { name: 'Caged Queens', desc: 'Navigate no-go zones to avoid being a Caged Queen.', color: '#a3d8ff', icon: 'p-rook', best: v => v ? `L${v}` : '–' },
+  kq: { name: 'Kings and Queens', desc: 'Like Chess, but better (because I made it).', color: '#fff09a', icon: 'p-king', best: v => v ? `${v}×${v}` : '–' },
 };
 
 // ---------- saved state ----------
@@ -73,13 +73,13 @@ $('gateForm').addEventListener('submit', async e => {
   e.preventDefault();
   const guess = $('pw').value.trim().toLowerCase();
   let ok = false;
-  try { ok = guess && (await sha256(guess)) === PASS_HASH; } catch { $('pwMsg').textContent = 'This page needs a secure (https) connection.'; return; }
+  try { ok = guess && (await sha256(guess)) === PASS_HASH; } catch { $('pwMsg').textContent = 'This page needs a secure connection.'; return; }
   if (ok) {
     S.unlocked = true; save();
     $('pw').value = '';
     afterUnlock();
   } else {
-    $('pwMsg').textContent = 'Not quite. Try again!';
+    $('pwMsg').textContent = 'Try again!';
     const f = $('gateForm'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
     buzz(60);
   }
@@ -100,15 +100,21 @@ $('nameForm').addEventListener('submit', e => {
   showMenu();
 });
 $('nameSkip').addEventListener('click', () => { S.askedName = true; save(); showMenu(); });
-$('hello').addEventListener('click', () => { $('nameIn').value = S.name; show('name'); });
+$('hello').addEventListener('click', () => {
+  if (S.name) return;
+  $('nameIn').value = S.name; show('name'); });
 
 // ---------- menu ----------
 function showMenu() {
   $('hello').innerHTML = '';
-  $('hello').append(S.name ? `Hi ${S.name}! Pick a mode` : 'Pick a mode');
-  const edit = document.createElement('span');
-  edit.textContent = S.name ? '· change name' : '· add your name';
-  $('hello').append(edit);
+  $('hello').append(S.name ? `Hi ${S.name}! Choose a game` : 'Choose a game');
+  // no way to change a name once set; only an "add" link while there's none
+  $('hello').disabled = !!S.name;
+  if (!S.name) {
+    const edit = document.createElement('span');
+    edit.textContent = '· add your name';
+    $('hello').append(edit);
+  }
   $('modes').innerHTML = Object.entries(MODES).map(([m, M]) => {
     const st = S.stats[m], run = S.runs[m];
     const cells = [[M.best(st.best), 'Best'], [st.played, 'Played'], [st.levels, 'Levels'], [st.fastest == null ? '–' : fmt(st.fastest), 'Fastest']];
@@ -142,7 +148,7 @@ $('cfYes').addEventListener('click', () => {
 let worker = null, seq = 0;
 const pending = new Map();
 try {
-  worker = new Worker('worker.js?v=5', { type: 'module' });
+  worker = new Worker('worker.js?v=6', { type: 'module' });
   worker.onmessage = e => {
     const job = pending.get(e.data.id);
     if (!job) return;
@@ -309,8 +315,6 @@ function buildBoard() {
     const z = document.createElement('div');
     z.className = 'zone'; z.id = 'zone';
     b.append(z);
-    const [lo, hi] = centreRange(N), n = hi - lo + 1;
-    $('zoneTxt').textContent = `centre ${n}×${n}`;
   }
   $('gSub').textContent = `Level ${run.level} · ${N}×${N}` + (p.blocked ? ` · ${p.blocked} caged` : '');
   if (mode === 'inf' && N <= 10) {
